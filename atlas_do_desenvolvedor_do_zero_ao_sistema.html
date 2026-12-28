@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas do Desenvolvedor: do Zero ao Sistema</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter e Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta Preto & Dourado (Padrão) */
+        :root {
+            --bg-main: #08080a;
+            --bg-deep: #0f0f12;
+            --bg-surface: #151519;
+            --bg-surface-alt: #1d1d22;
+            --border-gold: rgba(212, 175, 55, 0.25);
+            --border-gold-strong: rgba(245, 197, 66, 0.58);
+            --gold-main: #d4af37;
+            --gold-bright: #f5c542;
+            --text-primary: #f3e5ab;
+            --text-secondary: #b8a56f;
+            --text-dark: #08080a;
+            --gold-grad: linear-gradient(135deg, #d4af37 0%, #f5c542 50%, #aa7c11 100%);
+        }
+
+        /* Paleta Carvão & Dourado Fosco (Ambos escuros, zero branco) */
+        html.theme-charcoal {
+            --bg-main: #12110f;
+            --bg-deep: #181612;
+            --bg-surface: #1f1c17;
+            --bg-surface-alt: #28241d;
+            --border-gold: rgba(197, 160, 89, 0.30);
+            --border-gold-strong: rgba(226, 189, 108, 0.62);
+            --gold-main: #c5a059;
+            --gold-bright: #e2bd6c;
+            --text-primary: #e8d595;
+            --text-secondary: #a89566;
+            --text-dark: #12110f;
+            --gold-grad: linear-gradient(135deg, #b89242 0%, #e2bd6c 55%, #8f6b24 100%);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .gold-surface {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-gold);
+        }
+        .gold-surface-alt {
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-gold);
+        }
+        .gold-header {
+            background-color: rgba(8, 8, 10, 0.92);
+            border-bottom: 1px solid var(--border-gold);
+        }
+        html.theme-charcoal .gold-header {
+            background-color: rgba(18, 17, 15, 0.92);
+        }
+        .gold-input {
+            background-color: var(--bg-deep);
+            border: 1px solid var(--border-gold);
+            color: var(--text-primary);
+        }
+        .gold-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.75;
+        }
+        .gold-input:focus {
+            outline: none;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+        }
+        .gold-btn {
+            background: var(--gold-grad);
+            color: var(--text-dark);
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+            transition: filter 0.2s ease, transform 0.15s ease;
+        }
+        .gold-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .gold-text-grad {
+            background: var(--gold-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-border-b { border-bottom: 1px solid var(--border-gold); }
+        .gold-border-t { border-top: 1px solid var(--border-gold); }
+        .gold-border-r { border-right: 1px solid var(--border-gold); }
+        .gold-divider > :not([hidden]) ~ :not([hidden]) {
+            border-top: 1px solid rgba(212, 175, 55, 0.14);
+        }
+        .text-gold-primary { color: var(--text-primary); }
+        .text-gold-secondary { color: var(--text-secondary); }
+        .text-gold-accent { color: var(--gold-bright); }
+        .text-gold-main { color: var(--gold-main); }
+
+        code {
+            background-color: var(--bg-deep);
+            color: var(--gold-bright);
+            padding: 0.12rem 0.38rem;
+            border-radius: 0.35rem;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
+        }
+
+        /* Barras de rolagem douradas */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(245, 197, 66, 0.6); }
+
+        .fade-in { animation: fadeIn 0.28s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* =========================================================
+           PRELOADER CINEMATOGRÁFICO 30s (PRETO & DOURADO)
+        ========================================================= */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: radial-gradient(circle at center, #1a1508 0%, #050505 70%);
+            overflow: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #preloader.preloader-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Grade tecnológica sutil no fundo */
+        .preloader-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+        }
+
+        /* Partículas douradas flutuantes */
+        .particle {
+            position: absolute;
+            bottom: -10px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #f5c542 0%, rgba(212, 175, 55, 0) 70%);
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            15% { opacity: 0.7; }
+            85% { opacity: 0.35; }
+            100% { transform: translateY(-105vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Anéis concêntricos girando em direções opostas */
+        .ring-cw {
+            animation: spinCW 5s linear infinite;
+        }
+        .ring-ccw {
+            animation: spinCCW 3.6s linear infinite;
+        }
+        @keyframes spinCW {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinCCW {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* Brilho deslizante na barra de progresso */
+        .progress-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 245, 200, 0.65), transparent);
+            animation: shimmerSlide 1.8s ease-in-out infinite;
+        }
+        @keyframes shimmerSlide {
+            0% { left: -60%; }
+            100% { left: 120%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-hidden">
+
+    <!-- =========================================================
+         TELA DE CARREGAMENTO (PRELOADER 30s) — APARECE IMEDIATAMENTE
+    ========================================================= -->
+    <div id="preloader" role="status" aria-live="polite" aria-label="Carregando Atlas do Desenvolvedor">
+        <div class="preloader-grid"></div>
+        <div id="preloader-particles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <div class="relative z-10 w-full max-w-2xl rounded-3xl p-5 sm:p-8 shadow-2xl overflow-hidden"
+             style="background: linear-gradient(160deg, rgba(21,21,25,0.95) 0%, rgba(10,10,12,0.98) 100%); border: 1px solid rgba(212,175,55,0.42); box-shadow: 0 0 60px rgba(212,175,55,0.12), 0 25px 50px rgba(0,0,0,0.8);">
+
+            <!-- Glow superior -->
+            <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full"
+                 style="background: radial-gradient(circle, rgba(245,197,66,0.18), transparent 70%);"></div>
+
+            <!-- Emblema central com anéis concêntricos e símbolo </> -->
+            <div class="flex flex-col items-center text-center mb-5 relative">
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 mb-4 flex items-center justify-center">
+                    <div class="ring-cw absolute inset-0 rounded-full border-2 border-transparent"
+                         style="border-top-color: #f5c542; border-right-color: rgba(212,175,55,0.35);"></div>
+                    <div class="ring-ccw absolute inset-2.5 rounded-full border-2 border-transparent"
+                         style="border-bottom-color: #d4af37; border-left-color: rgba(245,197,66,0.45);"></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-mono font-extrabold text-lg sm:text-xl text-gold-accent"
+                         style="background: radial-gradient(circle, rgba(212,175,55,0.18), rgba(10,10,12,0.95)); border: 1px solid rgba(212,175,55,0.45); box-shadow: 0 0 20px rgba(245,197,66,0.2);">
+                        &lt;/&gt;
+                    </div>
+                </div>
+
+                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight gold-text-grad">
+                    Atlas do Desenvolvedor: do Zero ao Sistema
+                </h1>
+                <p class="text-xs sm:text-sm text-gold-secondary mt-1.5">
+                    Carregando ambiente de aprendizado...
+                </p>
+            </div>
+
+            <!-- Porcentagem grande + Contador regressivo + Barra com brilho -->
+            <div class="mb-5">
+                <div class="flex items-end justify-between mb-2">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="preloader-percent" class="text-3xl sm:text-4xl font-extrabold font-mono gold-text-grad leading-none">0%</span>
+                        <span class="text-xs text-gold-secondary uppercase tracking-wider">concluído</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-gold-secondary block">Tempo restante</span>
+                        <span id="preloader-countdown" class="text-lg sm:text-xl font-bold font-mono text-gold-accent">30s</span>
+                    </div>
+                </div>
+
+                <div class="w-full h-3 rounded-full overflow-hidden p-0.5"
+                     style="background-color: #09090b; border: 1px solid rgba(212,175,55,0.35);">
+                    <div id="preloader-bar" class="progress-shimmer h-full w-0 rounded-full"
+                         style="background: var(--gold-grad); transition: width 0.25s linear;"></div>
+                </div>
+            </div>
+
+            <!-- Grid: Checklist de Inicialização + Card de Dica Rápida -->
+            <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <!-- Checklist em tempo real -->
+                <div class="rounded-2xl p-3.5" style="background-color: rgba(12,12,15,0.9); border: 1px solid rgba(212,175,55,0.22);">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-gold-main mb-2">Módulos do Sistema</div>
+                    <ul id="preloader-checklist" class="space-y-1.5 text-xs">
+                        <li data-threshold="10" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Estrutura HTML5</span>
+                        </li>
+                        <li data-threshold="25" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Folhas CSS3 &amp; Tema Dourado</span>
+                        </li>
+                        <li data-threshold="45" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Trilhas de Aprendizado</span>
+                        </li>
+                        <li data-threshold="65" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Laboratório de Código ao Vivo</span>
+                        </li>
+                        <li data-threshold="82" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Glossário A-Z</span>
+                        </li>
+                        <li data-threshold="95" class="flex items-center gap-2 text-gold-secondary transition-colors">
+                            <span class="status-icon w-4 h-4 rounded-full flex items-center justify-center text-[10px] border border-[#d4af37]/40">•</span>
+                            <span>Quiz Interativo</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card de Dica Rápida -->
+                <div class="rounded-2xl p-3.5 flex flex-col justify-between" style="background-color: rgba(12,12,15,0.9); border: 1px solid rgba(212,175,55,0.22);">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-gold-main mb-2">💡 Dica Rápida</div>
+                        <p id="preloader-tip" class="text-xs sm:text-sm text-gold-primary leading-relaxed transition-opacity duration-300">
+                            Use <code>const</code> por padrão no JavaScript e só use <code>let</code> quando precisar reatribuir o valor.
+                        </p>
+                    </div>
+                    <div class="mt-3 text-[11px] text-gold-secondary flex items-center justify-between">
+                        <span>Edição Preto &amp; Dourado</span>
+                        <span class="text-gold-accent font-mono">v2.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Terminal / Console -->
+            <div class="rounded-xl p-3 font-mono text-[11px] mb-4 h-20 overflow-hidden flex flex-col justify-end"
+                 style="background-color: #050506; border: 1px solid rgba(212,175,55,0.25);">
+                <div id="preloader-terminal" class="space-y-0.5 text-gold-secondary leading-tight">
+                    <div><span class="text-gold-accent">[init]</span> Iniciando Atlas do Desenvolvedor...</div>
+                </div>
+            </div>
+
+            <!-- Botão discreto para pular carregamento -->
+            <div class="flex justify-center">
+                <button id="preloader-skip" type="button" onclick="finishPreloader()"
+                        class="px-4 py-1.5 rounded-xl text-xs font-medium text-gold-secondary hover:text-gold-accent transition"
+                        style="background-color: rgba(29,29,34,0.85); border: 1px solid rgba(212,175,55,0.28);">
+                    Pular carregamento →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Progresso de Leitura no Topo -->
+    <div class="fixed top-0 left-0 right-0 h-1 z-[60]" style="background-color: var(--bg-surface);">
+        <div id="reading-progress-bar" class="h-full w-0 transition-all duration-150" style="background: var(--gold-grad);"></div>
+    </div>
+
+    <!-- Header Superior Fixo -->
+    <header class="sticky top-0 z-50 backdrop-blur-md gold-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" aria-label="Abrir menu" class="lg:hidden p-2 rounded-lg text-gold-accent hover:bg-[#1d1d22]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <a href="#hero" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+                    <svg class="w-7 h-7 shrink-0 text-gold-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <span class="hidden sm:inline gold-text-grad">Atlas do Desenvolvedor</span>
+                </a>
+            </div>
+
+            <div class="flex-1 max-w-md hidden sm:block">
+                <div class="relative">
+                    <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gold-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                    <input type="text" id="global-search-header" placeholder="Buscar tópicos, HTTP, SQL, API, CSS..."
+                        class="gold-input w-full pl-9 pr-4 py-1.5 text-sm rounded-xl transition">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl gold-surface text-xs font-semibold text-gold-accent">
+                    <span>Progresso:</span>
+                    <span id="header-progress-text">0/8</span>
+                </div>
+                <button id="theme-toggle" aria-label="Alternar tom escuro" class="px-3 py-2 rounded-xl gold-surface-alt text-xs font-semibold text-gold-accent hover:border-[#f5c542] transition flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span id="theme-label" class="hidden sm:inline">Preto &amp; Dourado</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Principal com Sidebar + Conteúdo -->
+    <div class="max-w-7xl mx-auto w-full flex flex-1 px-4 sm:px-6 lg:px-8 gap-8 relative">
+
+        <!-- Overlay Mobile Sidebar -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar de Navegação Fixa -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-64 h-[calc(100vh-4rem)] shrink-0 lg:bg-transparent gold-border-r lg:border-r-0 p-4 lg:py-8 lg:px-0 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200" style="background-color: var(--bg-deep);">
+            <style>
+                @media (min-width: 1024px) {
+                    #sidebar { background-color: transparent !important; }
+                }
+            </style>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold-secondary px-3 mb-3">Capítulos</p>
+            <nav class="space-y-1 text-sm font-medium" id="sidebar-nav">
+                <a href="#hero" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🏠 Início &amp; Busca</span>
+                </a>
+                <a href="#fundamentos" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🌐 Fundamentos da Web</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="fundamentos"></span>
+                </a>
+                <a href="#comparativo" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>⚖️ Site vs Sistema vs App</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="comparativo"></span>
+                </a>
+                <a href="#trilha" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>📚 Trilha Completa (9)</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="trilha"></span>
+                </a>
+                <a href="#laboratorio" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🧪 Laboratório ao Vivo</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="laboratorio"></span>
+                </a>
+                <a href="#engenharia" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🛠️ Engenharia &amp; Carreira</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="engenharia"></span>
+                </a>
+                <a href="#glossario" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>📖 Glossário A-Z</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="glossario"></span>
+                </a>
+                <a href="#quiz" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🎯 Quiz (10 Perguntas)</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="quiz"></span>
+                </a>
+                <a href="#projetos" class="sidebar-link flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#1d1d22] text-gold-primary transition">
+                    <span>🚀 Banco de Projetos</span>
+                    <span class="check-dot w-2 h-2 rounded-full" style="background-color: rgba(212,175,55,0.28);" data-dot="projetos"></span>
+                </a>
+            </nav>
+
+            <!-- Card de Progresso na Sidebar -->
+            <div class="mt-8 p-4 rounded-2xl gold-surface">
+                <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                    <span class="text-gold-secondary">Seu Progresso</span>
+                    <span id="sidebar-progress-pct" class="text-gold-accent">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden mb-3" style="background-color: var(--bg-deep);">
+                    <div id="sidebar-progress-bar" class="h-full w-0 transition-all duration-300" style="background: var(--gold-grad);"></div>
+                </div>
+                <button onclick="resetProgress()" class="w-full py-1.5 text-xs font-medium text-gold-secondary hover:text-amber-300 transition">
+                    Zerar progresso
+                </button>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 min-w-0 py-8 space-y-20">
+
+            <!-- 1. HERO & BUSCA GLOBAL -->
+            <section id="hero" class="relative overflow-hidden rounded-3xl p-8 sm:p-12 shadow-2xl gold-surface" style="background: radial-gradient(circle at top right, rgba(212,175,55,0.18), transparent 55%), linear-gradient(145deg, #16161a 0%, #0d0d10 100%); border-color: rgba(212,175,55,0.4);">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-5 gold-surface-alt text-gold-accent">
+                        📘 Atlas do Desenvolvedor • Edição Preto &amp; Dourado
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4 gold-text-grad">
+                        Atlas do Desenvolvedor: do Zero ao Sistema
+                    </h1>
+                    <p class="text-gold-secondary text-base sm:text-lg leading-relaxed mb-8">
+                        Aprenda do zero como a internet funciona, crie sites responsivos e desenvolva sistemas completos — dominando HTML5, CSS3, JavaScript, Back-end, APIs, Banco de Dados, Git, Segurança, DevOps e Arquitetura no seu ritmo.
+                    </p>
+
+                    <!-- Busca Global no Hero -->
+                    <div class="relative max-w-xl mb-8">
+                        <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gold-main" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        <input type="text" id="global-search-hero" placeholder="Pesquise qualquer assunto (ex: Flexbox, 404, SQL, JWT, Docker)..."
+                            class="gold-input w-full pl-12 pr-4 py-3.5 rounded-2xl shadow-lg text-sm sm:text-base">
+                        <div id="search-results-box" class="hidden absolute top-full left-0 right-0 mt-2 rounded-2xl shadow-2xl gold-surface-alt max-h-72 overflow-y-auto z-50 p-2"></div>
+                    </div>
+
+                    <!-- Indicadores Rápidos -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="gold-surface-alt rounded-2xl p-3">
+                            <div class="text-xl font-extrabold text-gold-accent">9</div>
+                            <div class="text-xs text-gold-secondary">Trilhas Completas</div>
+                        </div>
+                        <div class="gold-surface-alt rounded-2xl p-3">
+                            <div class="text-xl font-extrabold text-gold-accent">28+</div>
+                            <div class="text-xs text-gold-secondary">Termos no Glossário</div>
+                        </div>
+                        <div class="gold-surface-alt rounded-2xl p-3">
+                            <div class="text-xl font-extrabold text-gold-accent">4</div>
+                            <div class="text-xs text-gold-secondary">Templates ao Vivo</div>
+                        </div>
+                        <div class="gold-surface-alt rounded-2xl p-3">
+                            <div class="text-xl font-extrabold text-gold-accent" id="hero-progress-stat">0/8</div>
+                            <div class="text-xs text-gold-secondary">Seções Concluídas</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. FUNDAMENTOS DA WEB -->
+            <section id="fundamentos" class="scroll-mt-24 space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 1</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">🌐 Fundamentos da Web e da Internet</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('fundamentos')" data-complete-btn="fundamentos" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <!-- Diagrama Visual: Como a Web Funciona -->
+                <div class="p-6 rounded-2xl gold-surface shadow-lg">
+                    <h3 class="text-lg font-bold mb-6 text-gold-accent">Como funciona quando você digita um site no navegador?</h3>
+                    <div class="grid md:grid-cols-4 gap-4 items-center text-center">
+                        <div class="p-4 rounded-2xl gold-surface-alt">
+                            <div class="text-3xl mb-2">💻</div>
+                            <h4 class="font-bold text-sm text-gold-accent">1. Cliente (Navegador)</h4>
+                            <p class="text-xs text-gold-secondary mt-1">Você digita <code>google.com</code> no Chrome, Safari ou Edge.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl gold-surface-alt">
+                            <div class="text-3xl mb-2">📖</div>
+                            <h4 class="font-bold text-sm text-gold-accent">2. DNS (Agenda)</h4>
+                            <p class="text-xs text-gold-secondary mt-1">Traduz o nome do site em um <strong>Endereço IP</strong> (ex: <code>142.250.219.14</code>).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl gold-surface-alt">
+                            <div class="text-3xl mb-2">📨</div>
+                            <h4 class="font-bold text-sm text-gold-accent">3. Requisição HTTP/S</h4>
+                            <p class="text-xs text-gold-secondary mt-1">Pede os arquivos ao servidor de forma criptografada (HTTPS).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl gold-surface-alt">
+                            <div class="text-3xl mb-2">🖥️</div>
+                            <h4 class="font-bold text-sm text-gold-accent">4. Servidor &amp; Resposta</h4>
+                            <p class="text-xs text-gold-secondary mt-1">Processa e devolve HTML, CSS, JS e dados com um <strong>Status Code</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela de Códigos de Status HTTP -->
+                <div class="p-6 rounded-2xl gold-surface shadow-lg">
+                    <h3 class="text-lg font-bold mb-4 text-gold-accent">Códigos de Status HTTP Mais Importantes</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="gold-border-b text-gold-main">
+                                    <th class="py-2.5 px-3">Código</th>
+                                    <th class="py-2.5 px-3">Nome</th>
+                                    <th class="py-2.5 px-3">Categoria</th>
+                                    <th class="py-2.5 px-3">O que significa na prática</th>
+                                </tr>
+                            </thead>
+                            <tbody class="gold-divider text-gold-primary">
+                                <tr><td class="py-2 px-3 font-mono font-bold text-emerald-400">200</td><td class="py-2 px-3 font-semibold">OK</td><td class="py-2 px-3 text-gold-secondary">Sucesso</td><td class="py-2 px-3">Tudo deu certo! A página ou dado foi entregue.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-emerald-400">201</td><td class="py-2 px-3 font-semibold">Created</td><td class="py-2 px-3 text-gold-secondary">Sucesso</td><td class="py-2 px-3">Novo recurso criado (ex: usuário cadastrado via POST).</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-emerald-400">204</td><td class="py-2 px-3 font-semibold">No Content</td><td class="py-2 px-3 text-gold-secondary">Sucesso</td><td class="py-2 px-3">Deu certo, mas não há conteúdo para retornar (ex: DELETE).</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">301</td><td class="py-2 px-3 font-semibold">Moved Permanently</td><td class="py-2 px-3 text-gold-secondary">Redirecionamento</td><td class="py-2 px-3">O endereço mudou para sempre para uma nova URL.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-sky-400">302</td><td class="py-2 px-3 font-semibold">Found</td><td class="py-2 px-3 text-gold-secondary">Redirecionamento</td><td class="py-2 px-3">Redirecionamento temporário para outra página.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-400">400</td><td class="py-2 px-3 font-semibold">Bad Request</td><td class="py-2 px-3 text-gold-secondary">Erro do Cliente</td><td class="py-2 px-3">Você enviou dados inválidos ou mal formatados.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-400">401</td><td class="py-2 px-3 font-semibold">Unauthorized</td><td class="py-2 px-3 text-gold-secondary">Erro do Cliente</td><td class="py-2 px-3">Você precisa fazer login para acessar isso.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-400">403</td><td class="py-2 px-3 font-semibold">Forbidden</td><td class="py-2 px-3 text-gold-secondary">Erro do Cliente</td><td class="py-2 px-3">Está logado, mas não tem permissão para ver isso.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-400">404</td><td class="py-2 px-3 font-semibold">Not Found</td><td class="py-2 px-3 text-gold-secondary">Erro do Cliente</td><td class="py-2 px-3">A página ou recurso pedido não existe.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-400">429</td><td class="py-2 px-3 font-semibold">Too Many Requests</td><td class="py-2 px-3 text-gold-secondary">Erro do Cliente</td><td class="py-2 px-3">Muitas requisições em pouco tempo (Rate Limiting).</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-rose-400">500</td><td class="py-2 px-3 font-semibold">Internal Server Error</td><td class="py-2 px-3 text-gold-secondary">Erro do Servidor</td><td class="py-2 px-3">Algo quebrou no código do back-end.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-rose-400">502</td><td class="py-2 px-3 font-semibold">Bad Gateway</td><td class="py-2 px-3 text-gold-secondary">Erro do Servidor</td><td class="py-2 px-3">Um servidor recebeu resposta inválida de outro servidor.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-rose-400">503</td><td class="py-2 px-3 font-semibold">Service Unavailable</td><td class="py-2 px-3 text-gold-secondary">Erro do Servidor</td><td class="py-2 px-3">Servidor fora do ar, em manutenção ou sobrecarregado.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Armazenamento no Navegador -->
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl gold-surface">
+                        <h4 class="font-bold text-gold-accent mb-2">🍪 Cookies</h4>
+                        <p class="text-sm text-gold-secondary">Pequenos arquivos (até ~4KB) enviados em toda requisição ao servidor. Muito usados para sessões de login e preferências.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl gold-surface">
+                        <h4 class="font-bold text-gold-accent mb-2">💾 LocalStorage</h4>
+                        <p class="text-sm text-gold-secondary">Guarda dados no navegador (~5MB) sem data de validade. Mesmo fechando a aba, continua salvo (ex: tema preferido).</p>
+                    </div>
+                    <div class="p-5 rounded-2xl gold-surface">
+                        <h4 class="font-bold text-gold-accent mb-2">⏳ SessionStorage</h4>
+                        <p class="text-sm text-gold-secondary">Parecido com o LocalStorage (~5MB), mas os dados são apagados automaticamente assim que você fecha a aba.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. COMPARATIVO: SITE VS SISTEMA VS APP NATIVO VS DESKTOP -->
+            <section id="comparativo" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">⚖️ Site vs. Sistema Web vs. App Nativo vs. Desktop</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('comparativo')" data-complete-btn="comparativo" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="p-6 rounded-2xl gold-surface shadow-lg overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="gold-border-b text-gold-main">
+                                <th class="py-3 px-3">Tipo</th>
+                                <th class="py-3 px-3">Objetivo Principal</th>
+                                <th class="py-3 px-3">Exemplos Reais</th>
+                                <th class="py-3 px-3">Tecnologias Comuns</th>
+                                <th class="py-3 px-3">Complexidade</th>
+                            </tr>
+                        </thead>
+                        <tbody class="gold-divider text-gold-primary">
+                            <tr>
+                                <td class="py-3 px-3 font-bold text-gold-accent">Site (Estático/Institucional)</td>
+                                <td class="py-3 px-3">Informar, apresentar marca, blog ou portfólio.</td>
+                                <td class="py-3 px-3 text-gold-secondary">Landing page, cardápio online, blog.</td>
+                                <td class="py-3 px-3 font-mono text-xs text-gold-main">HTML, CSS, JS, Tailwind</td>
+                                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-xs gold-surface-alt text-emerald-400">Baixa</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-3 font-bold text-gold-accent">Sistema Web (Web App)</td>
+                                <td class="py-3 px-3">Interação, login, banco de dados e regras de negócio.</td>
+                                <td class="py-3 px-3 text-gold-secondary">Netflix Web, Notion, Loja Virtual, SaaS.</td>
+                                <td class="py-3 px-3 font-mono text-xs text-gold-main">React/Vue + Node/Python + SQL</td>
+                                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-xs gold-surface-alt text-amber-400">Média / Alta</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-3 font-bold text-gold-accent">App Nativo (Mobile)</td>
+                                <td class="py-3 px-3">Performance máxima e acesso total ao celular (câmera, GPS).</td>
+                                <td class="py-3 px-3 text-gold-secondary">WhatsApp, Instagram, Nubank.</td>
+                                <td class="py-3 px-3 font-mono text-xs text-gold-main">Swift, Kotlin, Flutter, React Native</td>
+                                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-xs gold-surface-alt text-rose-400">Alta</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-3 font-bold text-gold-accent">Desktop</td>
+                                <td class="py-3 px-3">Rodar instalado no Windows, Mac ou Linux (offline/pesado).</td>
+                                <td class="py-3 px-3 text-gold-secondary">VS Code, Photoshop, Discord Desktop.</td>
+                                <td class="py-3 px-3 font-mono text-xs text-gold-main">C#, C++, Rust, Electron (JS)</td>
+                                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-xs gold-surface-alt text-rose-400">Alta</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. TRILHA COMPLETA (9 ABAS INTERATIVAS) -->
+            <section id="trilha" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 3</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">📚 Trilha Completa de Aprendizado</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('trilha')" data-complete-btn="trilha" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2" id="trilha-tabs">
+                    <button onclick="selectTrack('html')" data-track="html" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">1. HTML5</button>
+                    <button onclick="selectTrack('css')" data-track="css" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">2. CSS3</button>
+                    <button onclick="selectTrack('js')" data-track="js" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">3. JavaScript</button>
+                    <button onclick="selectTrack('backend')" data-track="backend" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">4. Back-end &amp; APIs</button>
+                    <button onclick="selectTrack('db')" data-track="db" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">5. Banco de Dados</button>
+                    <button onclick="selectTrack('git')" data-track="git" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">6. Git &amp; GitHub</button>
+                    <button onclick="selectTrack('devops')" data-track="devops" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">7. DevOps &amp; Arquitetura</button>
+                    <button onclick="selectTrack('seguranca')" data-track="seguranca" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">8. Segurança</button>
+                    <button onclick="selectTrack('ux')" data-track="ux" class="track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition">9. UX &amp; Performance</button>
+                </div>
+
+                <div id="track-content" class="gold-surface rounded-2xl p-6 sm:p-8 shadow-lg fade-in"></div>
+            </section>
+
+            <!-- 5. LABORATÓRIO PRÁTICO AO VIVO (HTML / CSS / JS) -->
+            <section id="laboratorio" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">🧪 Laboratório Prático (Editor ao Vivo)</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('laboratorio')" data-complete-btn="laboratorio" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-gold-secondary mr-1">Templates:</span>
+                    <button onclick="loadTemplate('button')" class="px-3 py-1.5 rounded-lg text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">Botão Interativo</button>
+                    <button onclick="loadTemplate('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">Card de Perfil</button>
+                    <button onclick="loadTemplate('todo')" class="px-3 py-1.5 rounded-lg text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">Mini To-Do List</button>
+                    <button onclick="loadTemplate('tip')" class="px-3 py-1.5 rounded-lg text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">Calculadora de Gorjeta</button>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="flex flex-col rounded-2xl overflow-hidden gold-surface shadow-xl">
+                        <div class="flex items-center justify-between px-3 py-2 gold-border-b" style="background-color: var(--bg-surface-alt);">
+                            <div class="flex gap-1">
+                                <button onclick="switchEditorTab('html')" data-edtab="html" class="ed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold gold-btn">HTML</button>
+                                <button onclick="switchEditorTab('css')" data-edtab="css" class="ed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gold-secondary hover:text-gold-accent">CSS</button>
+                                <button onclick="switchEditorTab('js')" data-edtab="js" class="ed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gold-secondary hover:text-gold-accent">JS</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="resetCurrentTemplate()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-gold-secondary hover:text-gold-accent transition">Resetar</button>
+                                <button onclick="runLabCode()" class="px-3.5 py-1 rounded-lg text-xs gold-btn transition">▶ Executar</button>
+                            </div>
+                        </div>
+                        <textarea id="lab-html" spellcheck="false" class="lab-pane w-full h-80 p-4 font-mono text-sm focus:outline-none resize-none" style="background-color: var(--bg-deep); color: #f3e5ab;"></textarea>
+                        <textarea id="lab-css" spellcheck="false" class="lab-pane hidden w-full h-80 p-4 font-mono text-sm focus:outline-none resize-none" style="background-color: var(--bg-deep); color: #e2bd6c;"></textarea>
+                        <textarea id="lab-js" spellcheck="false" class="lab-pane hidden w-full h-80 p-4 font-mono text-sm focus:outline-none resize-none" style="background-color: var(--bg-deep); color: #f5c542;"></textarea>
+                    </div>
+
+                    <div class="flex flex-col rounded-2xl overflow-hidden gold-surface shadow-xl">
+                        <div class="px-4 py-2.5 gold-border-b flex items-center justify-between text-xs font-semibold text-gold-accent" style="background-color: var(--bg-surface-alt);">
+                            <span>👀 Preview ao Vivo</span>
+                            <span class="text-gold-secondary">sandbox seguro • tema escuro</span>
+                        </div>
+                        <iframe id="lab-preview" title="Preview do laboratório" class="w-full h-80" style="background-color: #0e0e11;" sandbox="allow-scripts"></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ENGENHARIA DE SOFTWARE E CARREIRA -->
+            <section id="engenharia" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 5</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">🛠️ Engenharia de Software e Carreira</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('engenharia')" data-complete-btn="engenharia" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-2xl gold-surface">
+                        <h3 class="text-lg font-bold mb-3 text-gold-accent">📋 Metodologias Ágeis</h3>
+                        <ul class="space-y-3 text-sm text-gold-secondary">
+                            <li><strong class="text-gold-primary">Scrum:</strong> Trabalho dividido em ciclos curtos (<em>Sprints</em> de 1 a 2 semanas) com reuniões rápidas diárias (<em>Daily</em>).</li>
+                            <li><strong class="text-gold-primary">Kanban:</strong> Quadro visual de tarefas em colunas: <code>A Fazer → Fazendo → Em Revisão → Concluído</code>.</li>
+                        </ul>
+                    </div>
+                    <div class="p-6 rounded-2xl gold-surface">
+                        <h3 class="text-lg font-bold mb-3 text-gold-accent">✅ Pirâmide de Testes</h3>
+                        <ul class="space-y-3 text-sm text-gold-secondary">
+                            <li><strong class="text-gold-primary">Unitário:</strong> Testa uma função isolada (ex: calcular desconto). Muito rápido.</li>
+                            <li><strong class="text-gold-primary">Integração:</strong> Testa se duas partes conversam bem (ex: API + Banco de Dados).</li>
+                            <li><strong class="text-gold-primary">E2E (Ponta a Ponta):</strong> Simula um usuário real clicando no site inteiro.</li>
+                        </ul>
+                    </div>
+                    <div class="p-6 rounded-2xl gold-surface">
+                        <h3 class="text-lg font-bold mb-3 text-gold-accent">✨ Clean Code (Código Limpo)</h3>
+                        <ul class="space-y-2 text-sm text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">Nomes claros:</strong> use <code>calcularTotal()</code> em vez de <code>calc()</code>.</li>
+                            <li>• <strong class="text-gold-primary">DRY (Don't Repeat Yourself):</strong> não repita código; crie funções reutilizáveis.</li>
+                            <li>• <strong class="text-gold-primary">KISS (Keep It Simple):</strong> prefira sempre a solução mais simples e legível.</li>
+                            <li>• <strong class="text-gold-primary">Refatoração:</strong> melhorar a organização do código sem mudar o que ele faz.</li>
+                        </ul>
+                    </div>
+                    <div class="p-6 rounded-2xl gold-surface">
+                        <h3 class="text-lg font-bold mb-3 text-gold-accent">💼 Papéis na Área de Tecnologia</h3>
+                        <div class="flex flex-wrap gap-2 text-xs font-medium">
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">Front-end (Visual/Tela)</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">Back-end (Servidor/Dados)</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">Full Stack (Os dois)</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">QA (Qualidade/Testes)</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">DevOps (Infra/Deploy)</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">UI/UX Designer</span>
+                            <span class="px-2.5 py-1 rounded-lg gold-surface-alt text-gold-accent">Product Manager (PM)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. GLOSSÁRIO A-Z INTERATIVO -->
+            <section id="glossario" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 6</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">📖 Glossário A-Z Interativo</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('glossario')" data-complete-btn="glossario" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="glossary-filter" placeholder="Filtrar termo (ex: API, CRUD, Deploy, Webhook)..."
+                        class="gold-input flex-1 px-4 py-2.5 rounded-xl text-sm">
+                </div>
+                <div id="glossary-letters" class="flex flex-wrap gap-1.5"></div>
+                <div id="glossary-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- 8. QUIZ COMPLETO (10 PERGUNTAS) -->
+            <section id="quiz" class="scroll-mt-24 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 7</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">🎯 Quiz Completo (10 Perguntas)</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('quiz')" data-complete-btn="quiz" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="gold-surface rounded-2xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex items-center justify-between text-xs font-semibold text-gold-secondary mb-2">
+                        <span id="quiz-progress-text">Pergunta 1 de 10</span>
+                        <span id="quiz-score-badge" class="text-gold-accent">Pontuação: 0</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full overflow-hidden mb-6" style="background-color: var(--bg-deep);">
+                        <div id="quiz-progress-bar" class="h-full transition-all duration-300" style="width: 10%; background: var(--gold-grad);"></div>
+                    </div>
+                    <div id="quiz-body"></div>
+                </div>
+            </section>
+
+            <!-- 9. BANCO DE PROJETOS POR NÍVEL -->
+            <section id="projetos" class="scroll-mt-24 space-y-6 pb-12">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 gold-border-b pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-main">Capítulo 8</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mt-1 text-gold-accent">🚀 Banco de Projetos por Nível</h2>
+                    </div>
+                    <button onclick="toggleSectionComplete('projetos')" data-complete-btn="projetos" class="complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition">
+                        ☐ Marcar como concluída
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl gold-surface shadow-lg flex flex-col">
+                        <span class="self-start px-2.5 py-1 rounded-full text-xs font-bold gold-surface-alt text-emerald-400 mb-3">Iniciante</span>
+                        <h3 class="text-lg font-bold mb-2 text-gold-accent">Linktree / Portfólio Pessoal</h3>
+                        <ul class="text-sm text-gold-secondary space-y-1.5 mb-4 flex-grow">
+                            <li>☐ Foto, nome e bio curta</li>
+                            <li>☐ Botões com links sociais</li>
+                            <li>☐ Responsivo no celular</li>
+                            <li>☐ Alternância de temas escuros</li>
+                        </ul>
+                        <div class="text-xs font-mono text-gold-main">Stack: HTML5, CSS3, JS</div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl gold-surface shadow-lg flex flex-col">
+                        <span class="self-start px-2.5 py-1 rounded-full text-xs font-bold gold-surface-alt text-amber-400 mb-3">Intermediário</span>
+                        <h3 class="text-lg font-bold mb-2 text-gold-accent">Painel de Tarefas + API</h3>
+                        <ul class="text-sm text-gold-secondary space-y-1.5 mb-4 flex-grow">
+                            <li>☐ Criar, editar e excluir tarefas</li>
+                            <li>☐ Filtrar por status (Pendente/Feita)</li>
+                            <li>☐ Salvar no LocalStorage ou API</li>
+                            <li>☐ Busca instantânea</li>
+                        </ul>
+                        <div class="text-xs font-mono text-gold-main">Stack: HTML, Tailwind, JS + Fetch API</div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl gold-surface shadow-lg flex flex-col">
+                        <span class="self-start px-2.5 py-1 rounded-full text-xs font-bold gold-surface-alt text-rose-400 mb-3">Avançado</span>
+                        <h3 class="text-lg font-bold mb-2 text-gold-accent">Sistema SaaS de Controle Financeiro</h3>
+                        <ul class="text-sm text-gold-secondary space-y-1.5 mb-4 flex-grow">
+                            <li>☐ Autenticação com JWT + Bcrypt</li>
+                            <li>☐ Banco de dados relacional (SQL)</li>
+                            <li>☐ Gráficos de receitas/despesas</li>
+                            <li>☐ Deploy com Docker &amp; CI/CD</li>
+                        </ul>
+                        <div class="text-xs font-mono text-gold-main">Stack: React/Next + Node/Python + PostgreSQL</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="gold-border-t py-8 px-4 text-center text-sm text-gold-secondary" style="background-color: var(--bg-deep);">
+        Atlas do Desenvolvedor: do Zero ao Sistema • Edição Preto &amp; Dourado • Seu guia definitivo de estudos.
+    </footer>
+
+    <!-- Toast de Feedback -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] px-4 py-2.5 rounded-xl gold-btn text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <script>
+        /* =========================================================
+           PRELOADER DE 30 SEGUNDOS (SEM VERIFICAÇÃO DE STORAGE)
+        ========================================================= */
+        const TOTAL_PRELOAD_SECONDS = 30;
+        let preloaderRemaining = TOTAL_PRELOAD_SECONDS;
+        let preloaderTickTimer = null;
+        let preloaderTipTimer = null;
+        let preloaderDone = false;
+        let tipIdx = 0;
+        let lastLogStep = -1;
+
+        const preloaderTips = [
+            'Use <code>const</code> por padrão no JavaScript e só use <code>let</code> quando precisar reatribuir o valor.',
+            'No CSS, dominar <code>Flexbox</code> e <code>Grid</code> resolve 95% dos layouts modernos.',
+            'Nunca confie apenas na validação do navegador: valide sempre os dados no Back-end.',
+            'Use tags semânticas (<code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;article&gt;</code>) para acessibilidade e SEO.',
+            'Salve senhas sempre com hash seguro (<code>bcrypt</code> ou <code>argon2</code>), nunca em texto puro.',
+            'Faça commits pequenos no Git com mensagens claras explicando o que mudou.',
+            'Use <code>.gitignore</code> para evitar subir senhas e arquivos <code>.env</code> no GitHub.',
+            'No Mobile-First, construa primeiro para a tela pequena e depois expanda para desktop.',
+            'Pratique no Laboratório ao Vivo: alterar código real fixa o aprendizado muito mais rápido.',
+            'Tudo pronto em instantes — bons estudos no Atlas do Desenvolvedor!'
+        ];
+
+        const preloaderLogs = [
+            { at: 0,  tag: 'sys',  msg: 'Iniciando kernel do Atlas do Desenvolvedor...' },
+            { at: 8,  tag: 'html', msg: 'Estrutura HTML5 semântica carregada.' },
+            { at: 20, tag: 'css',  msg: 'Aplicando paleta Preto & Dourado (zero fundos claros)...' },
+            { at: 35, tag: 'web',  msg: 'Montando diagrama da Web e tabela HTTP...' },
+            { at: 50, tag: 'edu',  msg: 'Carregando 9 trilhas de aprendizado interativas...' },
+            { at: 65, tag: 'lab',  msg: 'Sandbox HTML/CSS/JS ao vivo inicializado.' },
+            { at: 80, tag: 'db',   msg: 'Indexando 28+ termos do Glossário A-Z...' },
+            { at: 92, tag: 'quiz', msg: 'Preparando Quiz interativo de 10 perguntas...' },
+            { at: 100, tag: 'ok',  msg: 'Ambiente pronto! Abrindo página...' }
+        ];
+
+        function spawnParticles() {
+            const container = document.getElementById('preloader-particles');
+            if (!container) return;
+            for (let i = 0; i < 24; i++) {
+                const p = document.createElement('span');
+                p.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${Math.random() * 8 + 6}s`;
+                p.style.animationDelay = `${Math.random() * 6}s`;
+                container.appendChild(p);
+            }
+        }
+
+        function appendTerminalLog(tag, msg) {
+            const term = document.getElementById('preloader-terminal');
+            if (!term) return;
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="text-gold-accent">[${tag}]</span> ${msg}`;
+            term.appendChild(line);
+            // Mantém no máximo 4 linhas visíveis
+            while (term.children.length > 4) {
+                term.removeChild(term.firstElementChild);
+            }
+        }
+
+        function updatePreloaderChecklist(pct) {
+            document.querySelectorAll('#preloader-checklist li').forEach(li => {
+                const threshold = Number(li.getAttribute('data-threshold'));
+                if (pct >= threshold) {
+                    li.classList.remove('text-gold-secondary');
+                    li.classList.add('text-gold-primary', 'font-medium');
+                    const icon = li.querySelector('.status-icon');
+                    if (icon) {
+                        icon.textContent = '✓';
+                        icon.style.background = 'var(--gold-grad)';
+                        icon.style.color = '#08080a';
+                        icon.style.borderColor = '#f5c542';
+                        icon.style.fontWeight = 'bold';
+                    }
+                }
+            });
+        }
+
+        function startPreloader() {
+            spawnParticles();
+
+            const barEl = document.getElementById('preloader-bar');
+            const pctEl = document.getElementById('preloader-percent');
+            const countEl = document.getElementById('preloader-countdown');
+            const tipEl = document.getElementById('preloader-tip');
+
+            const startTime = Date.now();
+            const totalMs = TOTAL_PRELOAD_SECONDS * 1000;
+
+            preloaderTickTimer = setInterval(() => {
+                const elapsedMs = Date.now() - startTime;
+                const progress = Math.min(1, elapsedMs / totalMs);
+                const pct = Math.round(progress * 100);
+                const remainingSec = Math.max(0, Math.ceil((totalMs - elapsedMs) / 1000));
+
+                barEl.style.width = `${pct}%`;
+                pctEl.textContent = `${pct}%`;
+                countEl.textContent = `${remainingSec}s`;
+
+                updatePreloaderChecklist(pct);
+
+                // Logs do terminal por etapa
+                for (let i = lastLogStep + 1; i < preloaderLogs.length; i++) {
+                    if (pct >= preloaderLogs[i].at) {
+                        appendTerminalLog(preloaderLogs[i].tag, preloaderLogs[i].msg);
+                        lastLogStep = i;
+                    }
+                }
+
+                if (progress >= 1) {
+                    finishPreloader();
+                }
+            }, 150);
+
+            preloaderTipTimer = setInterval(() => {
+                tipIdx = (tipIdx + 1) % preloaderTips.length;
+                tipEl.style.opacity = '0';
+                setTimeout(() => {
+                    tipEl.innerHTML = preloaderTips[tipIdx];
+                    tipEl.style.opacity = '1';
+                }, 260);
+            }, 3000);
+        }
+
+        function finishPreloader() {
+            if (preloaderDone) return;
+            preloaderDone = true;
+            clearInterval(preloaderTickTimer);
+            clearInterval(preloaderTipTimer);
+
+            const preloader = document.getElementById('preloader');
+            document.body.classList.remove('overflow-hidden');
+            if (preloader) {
+                preloader.classList.add('preloader-hidden');
+                setTimeout(() => preloader.remove(), 850);
+            }
+        }
+
+        /* =========================================================
+           UTILITÁRIOS: TOAST, COPIAR CÓDIGO E ALTERNÂNCIA DE TEMA
+        ========================================================= */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2200);
+        }
+
+        function copyCode(btn) {
+            const code = btn.closest('.code-box').querySelector('code').innerText;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Código copiado!');
+        }
+
+        // Alternância entre Preto & Dourado e Carvão & Dourado Fosco
+        const htmlEl = document.documentElement;
+        const themeLabel = document.getElementById('theme-label');
+        if (localStorage.getItem('devbiblia-dark-variant') === 'charcoal') {
+            htmlEl.classList.add('theme-charcoal');
+            themeLabel.textContent = 'Carvão & Dourado';
+        }
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            htmlEl.classList.toggle('theme-charcoal');
+            const isCharcoal = htmlEl.classList.contains('theme-charcoal');
+            localStorage.setItem('devbiblia-dark-variant', isCharcoal ? 'charcoal' : 'onyx');
+            themeLabel.textContent = isCharcoal ? 'Carvão & Dourado' : 'Preto & Dourado';
+            showToast(isCharcoal ? 'Modo Carvão & Dourado Fosco ativado!' : 'Modo Preto & Dourado ativado!');
+        });
+
+        // Menu Mobile Sidebar
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 1024) toggleSidebar();
+            });
+        });
+
+        // Barra de Progresso de Leitura (Scroll)
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            document.getElementById('reading-progress-bar').style.width = `${pct}%`;
+        });
+
+        /* =========================================================
+           CHECKLIST DE PROGRESSO (localStorage)
+        ========================================================= */
+        const trackableSections = ['fundamentos', 'comparativo', 'trilha', 'laboratorio', 'engenharia', 'glossario', 'quiz', 'projetos'];
+        let completedSections = JSON.parse(localStorage.getItem('devbiblia-progress') || '[]');
+
+        function updateProgressUI() {
+            const count = completedSections.length;
+            const total = trackableSections.length;
+            const pct = Math.round((count / total) * 100);
+
+            document.getElementById('header-progress-text').textContent = `${count}/${total}`;
+            document.getElementById('hero-progress-stat').textContent = `${count}/${total}`;
+            document.getElementById('sidebar-progress-pct').textContent = `${pct}%`;
+            document.getElementById('sidebar-progress-bar').style.width = `${pct}%`;
+
+            trackableSections.forEach(sec => {
+                const done = completedSections.includes(sec);
+                const btn = document.querySelector(`[data-complete-btn="${sec}"]`);
+                const dot = document.querySelector(`[data-dot="${sec}"]`);
+                if (btn) {
+                    btn.innerHTML = done ? '✅ Concluída' : '☐ Marcar como concluída';
+                    btn.className = done
+                        ? 'complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs gold-btn transition'
+                        : 'complete-btn self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold gold-surface-alt text-gold-primary hover:border-[#f5c542] transition';
+                }
+                if (dot) {
+                    dot.style.background = done ? 'var(--gold-bright)' : 'rgba(212,175,55,0.28)';
+                }
+            });
+        }
+
+        function toggleSectionComplete(sec) {
+            if (completedSections.includes(sec)) {
+                completedSections = completedSections.filter(s => s !== sec);
+            } else {
+                completedSections.push(sec);
+                showToast('Seção marcada como concluída! ✨');
+            }
+            localStorage.setItem('devbiblia-progress', JSON.stringify(completedSections));
+            updateProgressUI();
+        }
+
+        function resetProgress() {
+            completedSections = [];
+            localStorage.removeItem('devbiblia-progress');
+            updateProgressUI();
+            showToast('Progresso zerado.');
+        }
+
+        /* =========================================================
+           TRILHA COMPLETA (9 ABAS)
+        ========================================================= */
+        function codeBlock(lang, code) {
+            const escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `
+            <div class="code-box rounded-xl overflow-hidden gold-surface mt-4">
+                <div class="flex items-center justify-between px-3 py-1.5 gold-border-b text-xs text-gold-secondary" style="background-color: var(--bg-surface-alt);">
+                    <span class="font-mono uppercase text-gold-accent">${lang}</span>
+                    <button onclick="copyCode(this)" class="hover:text-gold-accent transition">Copiar</button>
+                </div>
+                <pre class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed" style="background-color: var(--bg-deep); color: #f3e5ab;"><code>${escaped}</code></pre>
+            </div>`;
+        }
+
+        const tracks = {
+            html: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">HTML5 — A Estrutura Semântica da Web</h3>
+                <p class="text-gold-secondary mb-4">HTML não é linguagem de programação, é linguagem de <strong class="text-gold-primary">marcação</strong>. Usar tags semânticas ajuda leitores de tela (acessibilidade) e o Google (SEO).</p>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Tags Semânticas Principais</h4>
+                        <ul class="space-y-1 text-gold-secondary">
+                            <li><code>&lt;header&gt;</code> — Cabeçalho / topo</li>
+                            <li><code>&lt;nav&gt;</code> — Menu de navegação</li>
+                            <li><code>&lt;main&gt;</code> — Conteúdo principal único</li>
+                            <li><code>&lt;section&gt;</code> — Seção temática</li>
+                            <li><code>&lt;article&gt;</code> — Conteúdo independente (post)</li>
+                            <li><code>&lt;footer&gt;</code> — Rodapé</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Acessibilidade &amp; SEO Básico</h4>
+                        <ul class="space-y-1 text-gold-secondary">
+                            <li>• Sempre use <code>alt="..."</code> em imagens.</li>
+                            <li>• Um único <code>&lt;h1&gt;</code> por página.</li>
+                            <li>• Use <code>&lt;label for="id"&gt;</code> em formulários.</li>
+                            <li>• Atributos <code>aria-label</code> para botões só com ícone.</li>
+                            <li>• Meta tags <code>description</code> e <code>viewport</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+                ${codeBlock('html', `<header>
+  <h1>Meu Blog de Tecnologia</h1>
+  <nav aria-label="Menu principal">
+    <a href="#artigos">Artigos</a>
+  </nav>
+</header>
+<main>
+  <article>
+    <h2>Aprendendo HTML5</h2>
+    <img src="foto.jpg" alt="Pessoa programando em um notebook">
+    <p>Conteúdo estruturado e acessível!</p>
+  </article>
+</main>`)}`,
+            css: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">CSS3 — Estilo, Layout e Responsividade</h3>
+                <p class="text-gold-secondary mb-4">O CSS controla cores, fontes, espaçamentos (Box Model), animações e adaptação para celular (Media Queries). Use <strong class="text-gold-primary">Variáveis CSS</strong> (<code>--cor-primaria</code>) para facilitar temas.</p>
+                <div class="p-4 rounded-xl gold-surface-alt mb-4">
+                    <h4 class="font-bold text-sm mb-3 text-gold-accent">🎮 Mini Visualizador Interativo de Flexbox</h4>
+                    <div class="flex flex-wrap gap-3 mb-3 text-xs">
+                        <label class="flex items-center gap-2 font-semibold text-gold-primary">justify-content:
+                            <select id="flex-justify" onchange="updateFlexDemo()" class="gold-input px-2 py-1 rounded">
+                                <option value="flex-start">flex-start</option>
+                                <option value="center" selected>center</option>
+                                <option value="flex-end">flex-end</option>
+                                <option value="space-between">space-between</option>
+                                <option value="space-around">space-around</option>
+                            </select>
+                        </label>
+                        <label class="flex items-center gap-2 font-semibold text-gold-primary">align-items:
+                            <select id="flex-align" onchange="updateFlexDemo()" class="gold-input px-2 py-1 rounded">
+                                <option value="flex-start">flex-start</option>
+                                <option value="center" selected>center</option>
+                                <option value="flex-end">flex-end</option>
+                                <option value="stretch">stretch</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="flex-demo-box" class="flex justify-center items-center gap-2 h-28 p-3 rounded-xl border-2 border-dashed" style="background-color: var(--bg-deep); border-color: var(--border-gold-strong);">
+                        <div class="px-4 py-2 rounded-lg font-bold text-xs" style="background: #d4af37; color: #08080a;">1</div>
+                        <div class="px-4 py-4 rounded-lg font-bold text-xs" style="background: #f5c542; color: #08080a;">2</div>
+                        <div class="px-4 py-2 rounded-lg font-bold text-xs" style="background: #b8860b; color: #08080a;">3</div>
+                    </div>
+                </div>
+                ${codeBlock('css', `:root { --cor-primaria: #d4af37; }
+/* Box Model: Content -> Padding -> Border -> Margin */
+.card {
+  padding: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  margin: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}`)}`,
+            js: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">JavaScript (ES6+) — Interatividade e Lógica</h3>
+                <p class="text-gold-secondary mb-4">O JavaScript dá vida à página: manipula o <strong class="text-gold-primary">DOM</strong>, responde a eventos, trabalha com arrays (<code>map</code>, <code>filter</code>, <code>reduce</code>) e busca dados de servidores com <code>async/await</code> e <code>fetch</code>.</p>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm mb-2">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-1 text-gold-accent">Variáveis &amp; Tipos</h4>
+                        <p class="text-gold-secondary">Prefira <code>const</code> (não muda) e <code>let</code> (pode mudar). Evite <code>var</code>. Tipos: String, Number, Boolean, Array, Object, null, undefined.</p>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-1 text-gold-accent">Métodos de Array</h4>
+                        <p class="text-gold-secondary"><code>map()</code> transforma, <code>filter()</code> filtra itens, <code>reduce()</code> acumula/soma tudo em um único valor.</p>
+                    </div>
+                </div>
+                ${codeBlock('javascript', `const numeros = [1, 2, 3, 4];
+const dobrados = numeros.map(n => n * 2); // [2, 4, 6, 8]
+const pares = numeros.filter(n => n % 2 === 0); // [2, 4]
+
+// Buscando dados de uma API com async/await
+async function buscarUsuario() {
+  const resposta = await fetch('https://api.exemplo.com/user');
+  const dados = await resposta.json();
+  console.log(dados);
+}`)}`,
+            backend: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">Back-end, APIs e Autenticação</h3>
+                <p class="text-gold-secondary mb-4">O servidor processa regras de negócio, valida dados e conversa com o banco de dados. Linguagens comuns: <strong class="text-gold-primary">Node.js (JS), Python, PHP, Java, C# e Go</strong>.</p>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Métodos HTTP (REST)</h4>
+                        <ul class="space-y-1 text-gold-secondary">
+                            <li><code>GET</code> — Ler/buscar dados</li>
+                            <li><code>POST</code> — Criar novo registro</li>
+                            <li><code>PUT</code> — Substituir tudo</li>
+                            <li><code>PATCH</code> — Atualizar só um campo</li>
+                            <li><code>DELETE</code> — Remover registro</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Arquitetura &amp; Autenticação</h4>
+                        <ul class="space-y-1 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">REST vs GraphQL vs WebSockets</strong> (tempo real).</li>
+                            <li>• <strong class="text-gold-primary">MVC:</strong> Model (dados), View (tela), Controller (lógica).</li>
+                            <li>• <strong class="text-gold-primary">JWT:</strong> Token assinado para login sem sessão no servidor.</li>
+                            <li>• <strong class="text-gold-primary">OAuth:</strong> "Entrar com Google/GitHub".</li>
+                        </ul>
+                    </div>
+                </div>
+                ${codeBlock('json', `{
+  "id": 101,
+  "nome": "Ana Silva",
+  "ativo": true,
+  "habilidades": ["HTML", "CSS", "Node.js"]
+}`)}`,
+            db: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">Banco de Dados: SQL vs. NoSQL</h3>
+                <p class="text-gold-secondary mb-4">É onde os dados ficam salvos permanentemente. A <strong class="text-gold-primary">Normalização</strong> evita dados duplicados dividindo informações em tabelas relacionadas por chaves (<code>PRIMARY KEY</code> e <code>FOREIGN KEY</code>).</p>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm mb-4">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-1 text-gold-accent">Relacional (SQL)</h4>
+                        <p class="text-gold-secondary">Tabelas, linhas, colunas e <code>JOINs</code>. Exemplos: <strong class="text-gold-primary">PostgreSQL, MySQL, SQLite</strong>.</p>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-1 text-gold-accent">Não-Relacional (NoSQL)</h4>
+                        <p class="text-gold-secondary">Documentos flexíveis ou chave-valor. Exemplos: <strong class="text-gold-primary">MongoDB</strong> (documentos), <strong class="text-gold-primary">Redis</strong> (cache em memória).</p>
+                    </div>
+                </div>
+                ${codeBlock('sql', `SELECT u.nome, p.total
+FROM usuarios u
+INNER JOIN pedidos p ON p.usuario_id = u.id
+WHERE p.status = 'pago';`)}`,
+            git: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">Git, GitHub e Fluxo de Trabalho</h3>
+                <p class="text-gold-secondary mb-4">Git é a máquina do tempo do seu código. O arquivo <code>.gitignore</code> impede que pastas pesadas (como <code>node_modules</code>) e arquivos secretos (<code>.env</code>) sejam enviados. <strong class="text-gold-primary">Pull Request (PR)</strong> é o pedido para revisar e juntar sua branch na principal.</p>
+                ${codeBlock('bash', `git init                          # Inicia o repositório
+git clone URL                     # Baixa um projeto existente
+git status                        # Mostra arquivos alterados
+git add .                         # Prepara tudo para o commit
+git commit -m "feat: adiciona menu" # Salva um ponto na história
+git branch nova-funcao            # Cria uma nova ramificação
+git checkout nova-funcao          # Muda para a branch
+git merge nova-funcao             # Junta as alterações
+git push origin main              # Envia para o GitHub
+git pull origin main              # Baixa atualizações da equipe`)}`,
+            devops: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">DevOps, Deploy e Arquitetura</h3>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Infraestrutura &amp; Deploy</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">Hospedagem Estática:</strong> Vercel, Netlify, GitHub Pages.</li>
+                            <li>• <strong class="text-gold-primary">Docker:</strong> Empacota seu app em um <em>container</em> para rodar igual em qualquer computador.</li>
+                            <li>• <strong class="text-gold-primary">CI/CD:</strong> Testes e deploy automáticos ao fazer push no GitHub.</li>
+                            <li>• <strong class="text-gold-primary">CDN &amp; Cache:</strong> Entrega arquivos mais rápido usando servidores perto do usuário.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Arquitetura de Sistemas</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">Monólito:</strong> Tudo em um único projeto (mais simples para começar).</li>
+                            <li>• <strong class="text-gold-primary">Microsserviços:</strong> Vários serviços pequenos independentes (usado em grandes empresas).</li>
+                            <li>• <strong class="text-gold-primary">Serverless:</strong> Funções que rodam sob demanda sem você gerenciar servidor.</li>
+                        </ul>
+                    </div>
+                </div>`,
+            seguranca: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">Segurança da Informação (Web Security)</h3>
+                <p class="text-gold-secondary mb-4">Nunca confie nos dados vindos do usuário! Proteja sempre o Front-end e o Back-end:</p>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-xl gold-surface-alt border-rose-500/30">
+                        <h4 class="font-bold text-rose-400 mb-2">Ameaças Comuns (OWASP)</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">SQL Injection:</strong> Comandos SQL maliciosos em campos de texto. Evite com queries parametrizadas/ORM.</li>
+                            <li>• <strong class="text-gold-primary">XSS:</strong> Scripts maliciosos injetados na tela. Sempre sanitize entradas HTML.</li>
+                            <li>• <strong class="text-gold-primary">CSRF:</strong> Ações forçadas usando a sessão de um usuário logado.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt border-emerald-500/30">
+                        <h4 class="font-bold text-emerald-400 mb-2">Boas Práticas Obrigatórias</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">Hash de Senhas:</strong> Nunca salve senhas em texto puro; use <code>bcrypt</code> ou <code>argon2</code>.</li>
+                            <li>• <strong class="text-gold-primary">HTTPS/SSL:</strong> Criptografa dados em trânsito.</li>
+                            <li>• <strong class="text-gold-primary">CORS &amp; Rate Limiting:</strong> Controle quem acessa sua API e limite requisições por segundo.</li>
+                            <li>• <strong class="text-gold-primary">Variáveis de Ambiente (<code>.env</code>):</strong> Nunca envie chaves secretas para o GitHub!</li>
+                        </ul>
+                    </div>
+                </div>`,
+            ux: `
+                <h3 class="text-2xl font-bold mb-2 text-gold-accent">UX/UI, Acessibilidade e Performance</h3>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">UX/UI &amp; Mobile-First</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">Mobile-First:</strong> Projete primeiro para telas pequenas e depois expanda para desktop.</li>
+                            <li>• <strong class="text-gold-primary">Contraste:</strong> Garanta leitura confortável entre texto e fundo.</li>
+                            <li>• <strong class="text-gold-primary">Feedback Visual:</strong> Botões devem mostrar estado de carregamento, erro ou sucesso.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl gold-surface-alt">
+                        <h4 class="font-bold mb-2 text-gold-accent">Core Web Vitals (Performance)</h4>
+                        <ul class="space-y-1.5 text-gold-secondary">
+                            <li>• <strong class="text-gold-primary">LCP:</strong> Tempo para carregar o maior elemento visível.</li>
+                            <li>• <strong class="text-gold-primary">INP:</strong> Velocidade de resposta a cliques e toques.</li>
+                            <li>• <strong class="text-gold-primary">CLS:</strong> Evita que elementos "pulem" na tela ao carregar.</li>
+                            <li>• Use <code>loading="lazy"</code> e formatos modernos (WebP/AVIF).</li>
+                        </ul>
+                    </div>
+                </div>`
+        };
+
+        function selectTrack(key) {
+            document.querySelectorAll('.track-btn').forEach(btn => {
+                btn.className = 'track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition gold-surface-alt text-gold-primary hover:border-[#f5c542]';
+            });
+            const active = document.querySelector(`[data-track="${key}"]`);
+            if (active) active.className = 'track-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition gold-btn';
+
+            const box = document.getElementById('track-content');
+            box.classList.remove('fade-in');
+            void box.offsetWidth;
+            box.classList.add('fade-in');
+            box.innerHTML = tracks[key];
+        }
+
+        function updateFlexDemo() {
+            const box = document.getElementById('flex-demo-box');
+            if (!box) return;
+            box.style.justifyContent = document.getElementById('flex-justify').value;
+            box.style.alignItems = document.getElementById('flex-align').value;
+        }
+
+        /* =========================================================
+           LABORATÓRIO PRÁTICO
+        ========================================================= */
+        const labTemplates = {
+            button: {
+                html: `<div class="box">\n  <h2>Olá, Dev!</h2>\n  <p id="msg">Clique no botão para testar o JS.</p>\n  <button id="btn">Contar cliques: 0</button>\n</div>`,
+                css: `body { font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; background: #08080a; color: #f3e5ab; }\n.box { background: #151519; border: 1px solid rgba(212,175,55,0.35); padding: 28px; border-radius: 16px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,.5); }\nh2 { color: #f5c542; margin-top: 0; }\np { color: #b8a56f; }\nbutton { background: linear-gradient(135deg,#d4af37,#f5c542); color: #08080a; border: 0; padding: 12px 22px; border-radius: 10px; font-weight: bold; cursor: pointer; }`,
+                js: `let count = 0;\ndocument.getElementById('btn').addEventListener('click', (e) => {\n  count++;\n  e.target.textContent = 'Contar cliques: ' + count;\n  document.getElementById('msg').textContent = 'Você clicou ' + count + ' vez(es)!';\n});`
+            },
+            card: {
+                html: `<div class="card">\n  <div class="avatar">AS</div>\n  <h3>Ana Silva</h3>\n  <p>Desenvolvedora Full Stack</p>\n  <span class="tag">HTML</span> <span class="tag">CSS</span> <span class="tag">JS</span>\n</div>`,
+                css: `body { font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; background: #08080a; }\n.card { background: #151519; border: 1px solid rgba(212,175,55,0.35); color: #f3e5ab; padding: 28px; border-radius: 20px; text-align: center; width: 250px; }\n.avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg,#d4af37,#f5c542); color: #08080a; display: grid; place-items: center; font-weight: bold; font-size: 20px; margin: 0 auto 12px; }\np { color: #b8a56f; }\n.tag { display: inline-block; background: #1d1d22; border: 1px solid rgba(212,175,55,0.3); color: #f5c542; padding: 4px 10px; border-radius: 99px; font-size: 11px; margin-top: 8px; }`,
+                js: `// Experimente trocar o nome ou as cores no CSS!`
+            },
+            todo: {
+                html: `<div class="app">\n  <h3>Mini To-Do List</h3>\n  <div class="row">\n    <input id="inp" placeholder="Nova tarefa...">\n    <button onclick="add()">+</button>\n  </div>\n  <ul id="list"></ul>\n</div>`,
+                css: `body { font-family: sans-serif; padding: 20px; background: #08080a; color: #f3e5ab; }\n.app { max-width: 280px; margin: auto; background: #151519; border: 1px solid rgba(212,175,55,0.35); padding: 18px; border-radius: 14px; }\nh3 { color: #f5c542; margin-top: 0; }\n.row { display: flex; gap: 6px; }\ninput { flex: 1; padding: 8px; background: #0f0f12; color: #f3e5ab; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; }\nbutton { background: linear-gradient(135deg,#d4af37,#f5c542); color: #08080a; border: 0; width: 36px; border-radius: 8px; font-weight: bold; cursor: pointer; }\nul { padding-left: 18px; margin-top: 12px; font-size: 14px; color: #e8d595; }`,
+                js: `function add() {\n  const inp = document.getElementById('inp');\n  if (!inp.value.trim()) return;\n  const li = document.createElement('li');\n  li.textContent = inp.value;\n  li.onclick = () => li.remove();\n  document.getElementById('list').appendChild(li);\n  inp.value = '';\n}`
+            },
+            tip: {
+                html: `<div class="calc">\n  <h3>Calculadora de Gorjeta</h3>\n  <input id="valor" type="number" placeholder="Valor da conta (R$)">\n  <input id="pct" type="number" value="10" placeholder="% de gorjeta">\n  <button onclick="calcular()">Calcular</button>\n  <p id="res">Total: R$ 0.00</p>\n</div>`,
+                css: `body { font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; background: #08080a; }\n.calc { background: #151519; border: 1px solid rgba(212,175,55,0.35); color: #f3e5ab; padding: 22px; border-radius: 16px; width: 240px; display: grid; gap: 10px; }\nh3 { color: #f5c542; margin: 0; text-align: center; }\ninput { padding: 8px; background: #0f0f12; color: #f3e5ab; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; }\nbutton { background: linear-gradient(135deg,#d4af37,#f5c542); color: #08080a; border: 0; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }\np { font-weight: bold; text-align: center; margin: 4px 0 0; color: #f5c542; }`,
+                js: `function calcular() {\n  const v = Number(document.getElementById('valor').value) || 0;\n  const p = Number(document.getElementById('pct').value) || 0;\n  const total = v + (v * p / 100);\n  document.getElementById('res').textContent = 'Total: R$ ' + total.toFixed(2);\n}`
+            }
+        };
+
+        let currentTemplate = 'button';
+        function loadTemplate(name) {
+            currentTemplate = name;
+            document.getElementById('lab-html').value = labTemplates[name].html;
+            document.getElementById('lab-css').value = labTemplates[name].css;
+            document.getElementById('lab-js').value = labTemplates[name].js;
+            runLabCode();
+        }
+        function resetCurrentTemplate() { loadTemplate(currentTemplate); }
+        function switchEditorTab(tab) {
+            document.querySelectorAll('.ed-tab-btn').forEach(b => {
+                b.className = 'ed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gold-secondary hover:text-gold-accent';
+            });
+            document.querySelector(`[data-edtab="${tab}"]`).className = 'ed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold gold-btn';
+            document.querySelectorAll('.lab-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`lab-${tab}`).classList.remove('hidden');
+        }
+        function runLabCode() {
+            const html = document.getElementById('lab-html').value;
+            const css = document.getElementById('lab-css').value;
+            const js = document.getElementById('lab-js').value;
+            document.getElementById('lab-preview').srcdoc = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}<script>${js}<\/script></body></html>`;
+        }
+
+        /* =========================================================
+           GLOSSÁRIO A-Z (28 TERMOS)
+        ========================================================= */
+        const glossaryTerms = [
+            { term: 'API', def: 'Interface que permite que dois sistemas conversem entre si (ex: Front-end pedindo dados ao Back-end).' },
+            { term: 'Bug', def: 'Um erro ou comportamento inesperado no código de um programa.' },
+            { term: 'Cache', def: 'Cópia temporária de dados guardada para acelerar carregamentos futuros.' },
+            { term: 'CDN', def: 'Rede de servidores espalhados pelo mundo que entregam arquivos estáticos mais rápido.' },
+            { term: 'CLI', def: 'Interface de Linha de Comando (terminal), onde você digita comandos em texto.' },
+            { term: 'Commit', def: 'Ponto de salvamento no Git que registra alterações feitas no código.' },
+            { term: 'CRUD', def: 'As 4 operações básicas de dados: Create (Criar), Read (Ler), Update (Atualizar) e Delete (Apagar).' },
+            { term: 'Deploy', def: 'Ato de publicar seu site ou sistema na internet para que outras pessoas acessem.' },
+            { term: 'DNS', def: 'Sistema que traduz nomes de domínio (site.com) em endereços IP numéricos.' },
+            { term: 'DOM', def: 'Representação em árvore do HTML que o JavaScript usa para alterar a página ao vivo.' },
+            { term: 'Endpoint', def: 'Um endereço (URL) específico de uma API que realiza uma ação (ex: /api/usuarios).' },
+            { term: 'Framework', def: 'Conjunto de ferramentas e regras que acelera o desenvolvimento (ex: React, Django, Laravel).' },
+            { term: 'Git', def: 'Sistema de controle de versão para salvar histórico e trabalhar em equipe.' },
+            { term: 'Hash', def: 'Transformação irreversível de um texto (como senha) em um código embaralhado.' },
+            { term: 'HTTP/HTTPS', def: 'Protocolo de comunicação da web. O "S" indica conexão segura/criptografada.' },
+            { term: 'JSON', def: 'Formato leve de texto usado para trocar dados entre sistemas e APIs.' },
+            { term: 'JWT', def: 'JSON Web Token: crachá digital assinado usado para autenticar usuários logados.' },
+            { term: 'Library (Biblioteca)', def: 'Código pronto que você importa para resolver uma tarefa específica.' },
+            { term: 'Middleware', def: 'Função que intercepta uma requisição antes de chegar ao destino (ex: checar login).' },
+            { term: 'ORM', def: 'Ferramenta que permite conversar com o Banco de Dados usando objetos em vez de SQL puro.' },
+            { term: 'Payload', def: 'O conteúdo/dados úteis enviados dentro de uma requisição ou resposta.' },
+            { term: 'Query', def: 'Consulta ou comando enviado a um banco de dados para buscar ou alterar registros.' },
+            { term: 'Refactor', def: 'Melhorar a estrutura do código sem mudar o seu funcionamento.' },
+            { term: 'Responsivo', def: 'Site que se adapta bem a celulares, tablets e computadores.' },
+            { term: 'SDK', def: 'Kit de desenvolvimento com ferramentas e bibliotecas para uma plataforma.' },
+            { term: 'SEO', def: 'Técnicas para fazer seu site aparecer melhor posicionado no Google.' },
+            { term: 'Stack', def: 'Conjunto de tecnologias usadas juntas em um projeto (ex: React + Node + PostgreSQL).' },
+            { term: 'Webhook', def: 'Aviso automático enviado por um sistema a outro quando um evento acontece (ex: pagamento aprovado).' }
+        ];
+
+        let selectedLetter = 'TODOS';
+        function renderGlossary() {
+            const filter = document.getElementById('glossary-filter').value.toLowerCase();
+            const grid = document.getElementById('glossary-grid');
+            const filtered = glossaryTerms.filter(item => {
+                const matchText = item.term.toLowerCase().includes(filter) || item.def.toLowerCase().includes(filter);
+                const matchLetter = selectedLetter === 'TODOS' || item.term.toUpperCase().startsWith(selectedLetter);
+                return matchText && matchLetter;
+            });
+            grid.innerHTML = filtered.length
+                ? filtered.map(item => `
+                    <div class="p-4 rounded-xl gold-surface hover:border-[#f5c542] transition">
+                        <h4 class="font-bold text-gold-accent mb-1">${item.term}</h4>
+                        <p class="text-xs sm:text-sm text-gold-secondary leading-relaxed">${item.def}</p>
+                    </div>`).join('')
+                : `<p class="text-sm text-gold-secondary col-span-full">Nenhum termo encontrado.</p>`;
+        }
+
+        function initGlossaryLetters() {
+            const letters = ['TODOS', ...new Set(glossaryTerms.map(t => t.term[0].toUpperCase()))].sort();
+            const container = document.getElementById('glossary-letters');
+            container.innerHTML = letters.map(l => `
+                <button onclick="selectedLetter='${l}'; initGlossaryLetters(); renderGlossary();"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${selectedLetter === l ? 'gold-btn' : 'gold-surface-alt text-gold-primary hover:border-[#f5c542]'}">
+                    ${l}
+                </button>`).join('');
+        }
+        document.getElementById('glossary-filter').addEventListener('input', renderGlossary);
+
+        /* =========================================================
+           BUSCA GLOBAL INSTANTÂNEA
+        ========================================================= */
+        const searchIndex = [
+            { title: 'Fundamentos da Web (DNS, IP, HTTP)', link: '#fundamentos' },
+            { title: 'Códigos de Status HTTP (200, 404, 500...)', link: '#fundamentos' },
+            { title: 'Cookies, LocalStorage e SessionStorage', link: '#fundamentos' },
+            { title: 'Site vs Sistema Web vs App Nativo vs Desktop', link: '#comparativo' },
+            { title: 'HTML5 Semântico, SEO e Acessibilidade', link: '#trilha', track: 'html' },
+            { title: 'CSS3, Flexbox, Grid, Box Model', link: '#trilha', track: 'css' },
+            { title: 'JavaScript ES6+, DOM, Async/Await, Fetch', link: '#trilha', track: 'js' },
+            { title: 'Back-end, API REST, GraphQL, JWT, MVC', link: '#trilha', track: 'backend' },
+            { title: 'Banco de Dados SQL vs NoSQL (JOINs)', link: '#trilha', track: 'db' },
+            { title: 'Git, GitHub, Commit, Branch, Pull Request', link: '#trilha', track: 'git' },
+            { title: 'DevOps, Docker, CI/CD, Monólito vs Microsserviços', link: '#trilha', track: 'devops' },
+            { title: 'Segurança Web, OWASP, SQL Injection, XSS, .env', link: '#trilha', track: 'seguranca' },
+            { title: 'UX/UI, Mobile-First, Core Web Vitals', link: '#trilha', track: 'ux' },
+            { title: 'Laboratório Prático (Editor HTML/CSS/JS)', link: '#laboratorio' },
+            { title: 'Engenharia de Software, Scrum, Kanban, Clean Code', link: '#engenharia' },
+            { title: 'Quiz Interativo (10 perguntas)', link: '#quiz' },
+            { title: 'Banco de Projetos por Nível', link: '#projetos' },
+            ...glossaryTerms.map(t => ({ title: `Glossário: ${t.term}`, link: '#glossario' }))
+        ];
+
+        function handleGlobalSearch(query) {
+            const box = document.getElementById('search-results-box');
+            const q = query.trim().toLowerCase();
+            if (!q) { box.classList.add('hidden'); return; }
+            const matches = searchIndex.filter(item => item.title.toLowerCase().includes(q)).slice(0, 8);
+            box.classList.remove('hidden');
+            box.innerHTML = matches.length
+                ? matches.map(m => `<button onclick="goToSearchResult('${m.link}', '${m.track || ''}')" class="w-full text-left px-3 py-2 rounded-xl text-gold-primary hover:bg-[#151519] text-sm font-medium transition">${m.title}</button>`).join('')
+                : `<div class="px-3 py-2 text-xs text-gold-secondary">Nenhum resultado para "${query}".</div>`;
+        }
+        function goToSearchResult(link, track) {
+            document.getElementById('search-results-box').classList.add('hidden');
+            if (track) selectTrack(track);
+            document.querySelector(link)?.scrollIntoView({ behavior: 'smooth' });
+        }
+        document.getElementById('global-search-hero').addEventListener('input', e => handleGlobalSearch(e.target.value));
+        document.getElementById('global-search-header').addEventListener('input', e => {
+            document.getElementById('global-search-hero').value = e.target.value;
+            handleGlobalSearch(e.target.value);
+            if (window.scrollY > 400 && e.target.value.length === 1) {
+                document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        /* =========================================================
+           QUIZ COMPLETO (10 PERGUNTAS)
+        ========================================================= */
+        const quizQuestions = [
+            { q: 'O que o DNS faz na internet?', opts: ['Criptografa senhas', 'Traduz domínios em endereços IP', 'Estiliza botões CSS', 'Cria tabelas SQL'], ans: 1, exp: 'O DNS funciona como uma agenda telefônica que converte nomes legíveis em endereços IP.' },
+            { q: 'Qual código HTTP significa "Página não encontrada"?', opts: ['200', '301', '404', '500'], ans: 2, exp: '404 Not Found indica que o recurso solicitado não existe no servidor.' },
+            { q: 'Qual tag HTML5 representa o conteúdo principal único da página?', opts: ['<div>', '<footer>', '<main>', '<span>'], ans: 2, exp: 'A tag <main> define semântica para o conteúdo principal.' },
+            { q: 'No CSS Flexbox, qual propriedade alinha itens no eixo principal (horizontal por padrão)?', opts: ['justify-content', 'border-radius', 'font-weight', 'z-index'], ans: 0, exp: 'justify-content controla o alinhamento ao longo do eixo principal.' },
+            { q: 'Qual método de array em JavaScript cria um novo array apenas com itens que passam em uma condição?', opts: ['map()', 'filter()', 'push()', 'split()'], ans: 1, exp: 'filter() retorna um novo array somente com os elementos que retornam true.' },
+            { q: 'Qual método HTTP é o padrão para CRIAR um novo registro em uma API REST?', opts: ['GET', 'POST', 'DELETE', 'HEAD'], ans: 1, exp: 'POST é usado para enviar e criar novos dados no servidor.' },
+            { q: 'Qual é um exemplo de Banco de Dados Relacional (SQL)?', opts: ['MongoDB', 'Redis', 'PostgreSQL', 'HTML5'], ans: 2, exp: 'PostgreSQL, MySQL e SQLite são bancos de dados relacionais que usam SQL.' },
+            { q: 'Para que serve o arquivo .gitignore?', opts: ['Aumentar a velocidade da internet', 'Impedir que arquivos específicos vão para o Git', 'Estilizar o GitHub', 'Apagar commits antigos'], ans: 1, exp: 'Ele evita enviar pastas como node_modules e arquivos secretos (.env) ao repositório.' },
+            { q: 'Qual prática protege senhas corretamente no banco de dados?', opts: ['Salvar em texto puro', 'Usar Hash seguro (ex: bcrypt)', 'Colocar no arquivo README', 'Enviar na URL (GET)'], ans: 1, exp: 'Hashing com bcrypt/argon2 torna impossível ler a senha original em caso de vazamento.' },
+            { q: 'O que significa a sigla CRUD?', opts: ['Code, Run, Update, Debug', 'Create, Read, Update, Delete', 'CSS, React, UI, DOM', 'Cloud, REST, URL, DNS'], ans: 1, exp: 'CRUD resume as quatro operações essenciais de gerenciamento de dados.' }
+        ];
+        let qIdx = 0, qScore = 0, qAnswered = false;
+
+        function renderQuiz() {
+            const item = quizQuestions[qIdx];
+            document.getElementById('quiz-progress-text').textContent = `Pergunta ${qIdx + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-score-badge').textContent = `Pontuação: ${qScore}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((qIdx + 1) / quizQuestions.length) * 100}%`;
+            qAnswered = false;
+
+            document.getElementById('quiz-body').innerHTML = `
+                <h3 class="text-lg sm:text-xl font-bold mb-5 text-gold-primary">${item.q}</h3>
+                <div class="space-y-2.5 mb-5">
+                    ${item.opts.map((o, i) => `
+                        <button onclick="answerQuiz(${i})" id="qopt-${i}" class="w-full text-left p-3.5 rounded-xl gold-surface-alt hover:border-[#f5c542] transition font-medium text-sm text-gold-primary">
+                            <span class="font-bold text-gold-accent mr-2">${String.fromCharCode(65 + i)}.</span>${o}
+                        </button>`).join('')}
+                </div>
+                <div id="q-feedback" class="hidden p-4 rounded-xl text-sm mb-5 gold-surface-alt"></div>
+                <div class="flex justify-end">
+                    <button id="q-next" onclick="nextQuiz()" class="hidden px-5 py-2.5 rounded-xl gold-btn text-sm transition">
+                        ${qIdx === quizQuestions.length - 1 ? 'Ver Resultado Final' : 'Próxima →'}
+                    </button>
+                </div>`;
+        }
+
+        function answerQuiz(choice) {
+            if (qAnswered) return;
+            qAnswered = true;
+            const item = quizQuestions[qIdx];
+            const ok = choice === item.ans;
+            if (ok) { qScore++; document.getElementById('quiz-score-badge').textContent = `Pontuação: ${qScore}`; }
+            item.opts.forEach((_, i) => {
+                const b = document.getElementById(`qopt-${i}`);
+                b.disabled = true;
+                if (i === item.ans) b.className = 'w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-950/40 text-emerald-300 font-bold text-sm';
+                else if (i === choice) b.className = 'w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-950/40 text-rose-300 text-sm';
+                else b.className = 'w-full text-left p-3.5 rounded-xl gold-surface-alt opacity-50 text-sm text-gold-secondary';
+            });
+            const fb = document.getElementById('q-feedback');
+            fb.className = `p-4 rounded-xl text-sm mb-5 gold-surface-alt ${ok ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'}`;
+            fb.innerHTML = `<strong>${ok ? '🎉 Correto!' : '💡 Quase lá!'}</strong> ${item.exp}`;
+            document.getElementById('q-next').classList.remove('hidden');
+        }
+
+        function nextQuiz() {
+            qIdx++;
+            if (qIdx < quizQuestions.length) renderQuiz();
+            else {
+                document.getElementById('quiz-body').innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="text-5xl mb-3">${qScore >= 8 ? '🏆' : qScore >= 5 ? '🚀' : '📚'}</div>
+                        <h3 class="text-2xl font-bold mb-2 text-gold-accent">Você acertou ${qScore} de ${quizQuestions.length}!</h3>
+                        <p class="text-gold-secondary text-sm mb-6">Continue praticando no laboratório e marcando os capítulos concluídos.</p>
+                        <button onclick="qIdx=0;qScore=0;renderQuiz();" class="px-6 py-2.5 rounded-xl gold-btn transition">Refazer Quiz</button>
+                    </div>`;
+            }
+        }
+
+        /* =========================================================
+           INICIALIZAÇÃO
+        ========================================================= */
+        window.onload = function () {
+            startPreloader();
+            updateProgressUI();
+            selectTrack('html');
+            loadTemplate('button');
+            initGlossaryLetters();
+            renderGlossary();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
